@@ -9,16 +9,16 @@ export function proxy(request: NextRequest) {
   const host = (request.headers.get("host") || "").split(":")[0].toLowerCase();
   const url = request.nextUrl.clone();
 
-  // Keep the main domain and reserved hostnames on the main dashboard.
-  if (host === "emon.web.id" || host === "www.emon.web.id") {
-    return NextResponse.next();
-  }
-
   // Legacy path format remains available: /u/<subdomain>.
   const pathMatch = url.pathname.match(/^\/u\/([a-z0-9-]{3,30})\/?$/i);
   if (pathMatch) {
     url.pathname = `/p/${pathMatch[1].toLowerCase()}`;
     return NextResponse.rewrite(url);
+  }
+
+  // Keep the main domain and reserved hostnames on the main dashboard.
+  if (host === "emon.web.id" || host === "www.emon.web.id") {
+    return NextResponse.next();
   }
 
   // Wildcard portfolio hostnames: <sub>.emon.web.id
